@@ -585,14 +585,14 @@
   <script>
     (() => {
       const rooms = [
-        { id: 'living', name: 'پذیرایی', x: 5.29, z: 0, width: 4.28, depth: 5.64, color: '#dce9df', wall: '#b8ccbd', openings: [{ edge: 0, start: .04, end: .22, type: 'door', showDoor: true }, { edge: 1, start: .31, end: .47, type: 'window' }, { edge: 2, start: .26, end: .74, type: 'door' }, { edge: 3, start: .63, end: .77, type: 'door' }] },
-        { id: 'bed1', name: 'اتاق خواب ۱', x: 0, z: 2.25, width: 2.72, depth: 3.7, color: '#e9e1d4', wall: '#d0c3af', openings: [{ edge: 0, start: .72, end: .98, type: 'door' }, { edge: 2, start: .2, end: .7, type: 'window' }] },
-        { id: 'bed2', name: 'اتاق خواب ۲', x: 2.72, z: 2.25, width: 2.57, depth: 3.52, color: '#e5e7d8', wall: '#c8cbb8', openings: [{ edge: 0, start: .42, end: .7, type: 'door' }, { edge: 2, start: .2, end: .7, type: 'window' }] },
-        { id: 'kitchen', name: 'آشپزخانه', x: 5.52, z: .12, width: 2.1, depth: 1.05, color: '#e8dfd6', wall: '#cdbcae', showWalls: false, fixtures: [{ x: .12, z: .12, width: 1.84, depth: .28, height: .34, color: '#e6dfd3', side: '#bca98d' }] },
-        { id: 'hall', name: 'راهرو', x: 1.75, z: 1.08, width: 3.54, depth: 1.17, color: '#e7e9e6', wall: '#c5cbc6', openings: [{ edge: 0, start: .59, end: .79, type: 'door', showDoor: true }, { edge: 1, start: .2, end: .8, type: 'door', showDoor: true }, { edge: 2, start: .22, end: .43, type: 'door', showDoor: true }, { edge: 2, start: .72, end: .99, type: 'door', showDoor: true }, { edge: 3, start: .25, end: .94, type: 'door', showDoor: true }] },
-        { id: 'bath', name: 'حمام', x: 0, z: 0, width: 1.75, depth: 2, color: '#dce8e9', wall: '#b8cbcd', openings: [{ edge: 1, start: .55, end: .96, type: 'door' }, { edge: 3, start: .3, end: .68, type: 'window' }], fixtures: [{ x: .12, z: .14, width: .68, depth: .72, height: .06, color: '#d7e8e8', side: '#adc6c9' }, { x: 1.08, z: .16, width: .48, depth: .4, height: .35, color: '#f0eee7', side: '#d2cec3' }] },
-        { id: 'wc', name: 'سرویس بهداشتی', x: 3.35, z: 0, width: 1.4, depth: 1.08, color: '#dfe8e8', wall: '#bfcece', openings: [{ edge: 2, start: .14, end: .64, type: 'door' }], fixtures: [{ x: .15, z: .16, width: .48, depth: .65, height: .22, color: '#f3f2ed', side: '#d7d6cd' }, { x: .91, z: .17, width: .34, depth: .34, height: .33, color: '#f3f2ed', side: '#d7d6cd' }] },
-        { id: 'terrace', name: 'تراس', x: 5.29, z: 5.64, width: 4.28, depth: 1.22, color: '#e8e9df', wall: '#c8cbbb', noWalls: [0], wallHeights: { 1: .2, 2: .2, 3: .2 } }
+        { id: 'living', name: 'سالن', x: 5.29, z: 2.4, width: 5.28, depth: 5.68, color: '#dce9df', wall: '#b8ccbd', noWalls: [0], openings: [{ edge: 1, start: .36, end: .48, type: 'window' }, { edge: 1, start: .62, end: .76, type: 'window' }, { edge: 2, start: .18, end: .82, type: 'door' }, { edge: 3, start: .8, end: .93, type: 'door' }] },
+        { id: 'bed1', name: 'اتاق خواب ۱', x: 0, z: 4.51, width: 2.72, depth: 3.57, color: '#e9e1d4', wall: '#d0c3af', openings: [{ edge: 0, start: .64, end: .97, type: 'door' }, { edge: 2, start: .2, end: .66, type: 'window' }] },
+        { id: 'bed2', name: 'اتاق خواب ۲', x: 2.72, z: 3.85, width: 2.57, depth: 4.23, color: '#e5e7d8', wall: '#c8cbb8', openings: [{ edge: 0, start: .42, end: .73, type: 'door' }, { edge: 2, start: .2, end: .66, type: 'window' }] },
+        { id: 'kitchen', name: 'آشپزخانه', x: 7.57, z: 0, width: 3, depth: 2.4, color: '#e8dfd6', wall: '#cdbcae', noWalls: [2, 3], openings: [{ edge: 0, start: .04, end: .22, type: 'door', showDoor: true }], fixtures: [{ x: 2.55, z: .36, width: .27, depth: 1.7, height: .44, color: '#e6dfd3', side: '#bca98d' }] },
+        { id: 'hall', name: 'راهرو', x: 1.5, z: 1.69, width: 3.79, depth: 2.82, shape: [[0, 0], [1, 0], [1, .766], [.322, .766], [.322, 1], [0, 1]], color: '#e7e9e6', wall: '#c5cbc6', noWalls: [1], openings: [{ edge: 0, start: .53, end: .73, type: 'door', showDoor: true }, { edge: 2, start: .25, end: .75, type: 'door' }, { edge: 3, start: .34, end: .78, type: 'door', showDoor: true }, { edge: 4, start: .27, end: .58, type: 'door', showDoor: true }, { edge: 5, start: .55, end: .96, type: 'door', showDoor: true }] },
+        { id: 'bath', name: 'حمام', x: 0, z: 0, width: 1.5, depth: 3, color: '#dce8e9', wall: '#b8cbcd', openings: [{ edge: 1, start: .6, end: .96, type: 'door' }, { edge: 3, start: .3, end: .68, type: 'window' }], fixtures: [{ x: .12, z: .14, width: .58, depth: .72, height: .06, color: '#d7e8e8', side: '#adc6c9' }, { x: .86, z: .16, width: .42, depth: .4, height: .35, color: '#f0eee7', side: '#d2cec3' }] },
+        { id: 'wc', name: 'WC', x: 3.5, z: 0, width: 1.4, depth: 1.69, color: '#dfe8e8', wall: '#bfcece', openings: [{ edge: 2, start: .2, end: .75, type: 'door' }], fixtures: [{ x: .15, z: .16, width: .48, depth: .65, height: .22, color: '#f3f2ed', side: '#d7d6cd' }, { x: .91, z: .17, width: .34, depth: .34, height: .33, color: '#f3f2ed', side: '#d7d6cd' }] },
+        { id: 'terrace', name: 'تراس', x: 5.29, z: 8.08, width: 5.28, depth: 1.4, color: '#e8e9df', wall: '#c8cbbb', noWalls: [0], wallHeights: { 1: .2, 2: .2, 3: .2 } }
       ];
       rooms.forEach(room => { room.notes = ''; });
       const categories = [
@@ -628,7 +628,24 @@
 
       const selectedRoom = () => rooms.find(room => room.id === selectedId) || rooms[0];
       const formatMoney = value => numberFormat.format(Math.round(value || 0));
-      const areaOf = room => room.width * room.depth;
+      const roomOutline = room => (room.shape || [[0, 0], [1, 0], [1, 1], [0, 1]]).map(([x, z]) => [room.x + x * room.width, room.z + z * room.depth]);
+      const polygonArea = points => Math.abs(points.reduce((sum, point, index) => {
+        const next = points[(index + 1) % points.length];
+        return sum + point[0] * next[1] - next[0] * point[1];
+      }, 0)) / 2;
+      const polygonCentroid = points => {
+        let twiceArea = 0, x = 0, z = 0;
+        points.forEach((point, index) => {
+          const next = points[(index + 1) % points.length];
+          const cross = point[0] * next[1] - next[0] * point[1];
+          twiceArea += cross;
+          x += (point[0] + next[0]) * cross;
+          z += (point[1] + next[1]) * cross;
+        });
+        if (Math.abs(twiceArea) < .0001) return { x: points.reduce((sum, point) => sum + point[0], 0) / points.length, z: points.reduce((sum, point) => sum + point[1], 0) / points.length };
+        return { x: x / (3 * twiceArea), z: z / (3 * twiceArea) };
+      };
+      const areaOf = room => polygonArea(roomOutline(room));
       const formatArea = value => decimalFormat.format(value);
       const normalizeDigits = value => String(value).replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
       const parseAmount = value => {
@@ -648,7 +665,7 @@
         return {
           format: 'khanenama-estimate',
           version: 1,
-          layoutVersion: 2,
+          layoutVersion: 3,
           exportedAt: new Date().toISOString(),
           rooms: rooms.map(room => ({ id: room.id, name: room.name, width: room.width, depth: room.depth, notes: room.notes })),
           expenses: expenses.map(expense => ({ ...expense }))
@@ -662,7 +679,7 @@
         const roomIds = new Set(rooms.map(room => room.id));
         const categoryIds = new Set(categories.map(category => category.id));
         const roomUpdates = new Map();
-        const hasCurrentLayout = data.layoutVersion === 2;
+        const hasCurrentLayout = data.layoutVersion === 3;
         data.rooms.forEach(savedRoom => {
           if (!savedRoom || typeof savedRoom.id !== 'string') throw new Error('اطلاعات ابعاد در فایل معتبر نیست.');
           if (!roomIds.has(savedRoom.id)) return;
@@ -868,7 +885,7 @@
         ctx.clearRect(0, 0, canvasWidth, canvasHeight);
         const bounds = [];
         rooms.forEach(room => {
-          [[room.x, room.z], [room.x + room.width, room.z], [room.x + room.width, room.z + room.depth], [room.x, room.z + room.depth]].forEach(([x, z]) => {
+          roomOutline(room).forEach(([x, z]) => {
             const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
             bounds.push({ u: x * cosYaw - z * sinYaw, v: x * sinYaw + z * cosYaw });
           });
@@ -884,20 +901,17 @@
         const faces = [];
         polygons = [];
         rooms.forEach(room => {
-          const points = [
-            [room.x, room.z], [room.x + room.width, room.z],
-            [room.x + room.width, room.z + room.depth], [room.x, room.z + room.depth]
-          ];
+          const points = roomOutline(room);
           const floor = points.map(([x, z]) => project(x, z, 0, scale, centerU, centerV));
           const active = room.id === selectedId;
           const hover = room.id === hoveredId;
           polygons.push({ id: room.id, points: floor });
           const depthOf = ([x, z]) => x * Math.sin(yaw) + z * Math.cos(yaw);
-          const floorDepth = points.reduce((sum, point) => sum + depthOf(point), 0) / 4;
+          const floorDepth = points.reduce((sum, point) => sum + depthOf(point), 0) / points.length;
           faces.push({ type: 'floor', depth: floorDepth, room, points: floor, active, hover });
           if (room.showWalls !== false) points.forEach((point, index) => {
             if (room.noWalls && room.noWalls.includes(index)) return;
-            const next = points[(index + 1) % 4];
+            const next = points[(index + 1) % points.length];
             const roomWallHeight = room.wallHeights && room.wallHeights[index] !== undefined ? room.wallHeights[index] : wallHeight;
             const wallFill = active ? '#91ad99' : room.wall;
             const openings = (room.openings || []).filter(opening => opening.edge === index).sort((a, b) => a.start - b.start);
@@ -967,7 +981,8 @@
         drawDoorSymbols(scale, centerU, centerV);
 
         rooms.forEach(room => {
-          const pos = project(room.x + room.width / 2, room.z + room.depth / 2, 0.02, scale, centerU, centerV);
+          const center = polygonCentroid(roomOutline(room));
+          const pos = project(center.x, center.z, 0.02, scale, centerU, centerV);
           const active = room.id === selectedId;
           const fontSize = Math.max(9, Math.min(13, scale * .19));
           ctx.save();
@@ -999,10 +1014,7 @@
 
       function drawOpenZones(scale, centerU, centerV) {
         rooms.filter(room => room.showWalls === false).forEach(room => {
-          const points = [
-            [room.x, room.z], [room.x + room.width, room.z],
-            [room.x + room.width, room.z + room.depth], [room.x, room.z + room.depth]
-          ].map(([x, z]) => project(x, z, .015, scale, centerU, centerV));
+          const points = roomOutline(room).map(([x, z]) => project(x, z, .015, scale, centerU, centerV));
           ctx.beginPath();
           points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
           ctx.closePath();
@@ -1040,15 +1052,16 @@
 
       function drawDoorSymbols(scale, centerU, centerV) {
         rooms.forEach(room => {
-          const corners = [[room.x, room.z], [room.x + room.width, room.z], [room.x + room.width, room.z + room.depth], [room.x, room.z + room.depth]];
+          const corners = roomOutline(room);
+          const roomCenter = polygonCentroid(corners);
           (room.openings || []).filter(opening => opening.type === 'door' && opening.showDoor).forEach(opening => {
-            const edgeStart = corners[opening.edge], edgeEnd = corners[(opening.edge + 1) % 4];
+            const edgeStart = corners[opening.edge], edgeEnd = corners[(opening.edge + 1) % corners.length];
+            if (!edgeStart || !edgeEnd) return;
             const pointAt = ratio => ({ x: edgeStart[0] + (edgeEnd[0] - edgeStart[0]) * ratio, z: edgeStart[1] + (edgeEnd[1] - edgeStart[1]) * ratio });
             const hinge = pointAt(opening.start), closedEnd = pointAt(opening.end);
             const dx = closedEnd.x - hinge.x, dz = closedEnd.z - hinge.z;
             const length = Math.hypot(dx, dz);
             if (length < .25) return;
-            const roomCenter = { x: room.x + room.width / 2, z: room.z + room.depth / 2 };
             const inwardAngle = Math.atan2(roomCenter.z - hinge.z, roomCenter.x - hinge.x);
             const closedAngle = Math.atan2(dz, dx);
             const delta = ((inwardAngle - closedAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
