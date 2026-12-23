@@ -57,6 +57,8 @@
     .controls { display: flex; align-items: center; gap: 6px; direction: ltr; }
     .control-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid #e9ebe5; border-radius: 10px; color: #5d6a62; background: white; cursor: pointer; transition: .16s ease; }
     .control-btn:hover { border-color: #b5c8bb; color: var(--green-dark); background: #f7faf7; }
+    .control-btn:disabled { opacity: .35; cursor: default; }
+    .control-btn:disabled:hover { border-color: #e9ece5; color: #5d6a62; background: #fffefa; }
     .control-btn.reset { width: auto; padding: 0 10px; gap: 6px; display: flex; direction: rtl; font-size: 10px; }
     .canvas-wrap { position: relative; height: clamp(390px, 51vw, 590px); min-height: 390px; overflow: hidden; background: var(--canvas); }
     #houseCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -517,6 +519,7 @@
             <div><strong>مدل سه‌بعدی خانه</strong><small>فضا را انتخاب کن تا جزئیاتش را ببینی</small></div>
           </div>
           <div class="controls" aria-label="کنترل نمای سه‌بعدی">
+            <button class="control-btn reset" id="viewToggle" type="button" title="نمای نقشه" aria-label="نمایش نقشهٔ دوبعدی" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4zM4 9.5h16M9.5 4v16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>نمای نقشه</span></button>
             <button class="control-btn" id="rotateLeft" type="button" title="چرخش به چپ" aria-label="چرخش به چپ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 8V3m0 5h5M4.6 8A8 8 0 1 1 4 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="control-btn" id="rotateRight" type="button" title="چرخش به راست" aria-label="چرخش به راست"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 8V3m0 5h-5m4.4 0A8 8 0 1 0 20 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="control-btn" id="zoomOut" type="button" title="کوچک‌نمایی" aria-label="کوچک‌نمایی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.2 4.2M7.8 10.8h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -585,14 +588,44 @@
   <script>
     (() => {
       const rooms = [
-        { id: 'living', name: 'سالن', x: 5.29, z: 2.4, width: 5.28, depth: 5.68, color: '#dce9df', wall: '#b8ccbd', noWalls: [0], openings: [{ edge: 1, start: .36, end: .48, type: 'window' }, { edge: 1, start: .62, end: .76, type: 'window' }, { edge: 2, start: .18, end: .82, type: 'door' }, { edge: 3, start: .8, end: .93, type: 'door' }] },
-        { id: 'bed1', name: 'اتاق خواب ۱', x: 0, z: 4.51, width: 2.72, depth: 3.57, color: '#e9e1d4', wall: '#d0c3af', openings: [{ edge: 0, start: .64, end: .97, type: 'door' }, { edge: 2, start: .2, end: .66, type: 'window' }] },
-        { id: 'bed2', name: 'اتاق خواب ۲', x: 2.72, z: 3.85, width: 2.57, depth: 4.23, color: '#e5e7d8', wall: '#c8cbb8', openings: [{ edge: 0, start: .42, end: .73, type: 'door' }, { edge: 2, start: .2, end: .66, type: 'window' }] },
-        { id: 'kitchen', name: 'آشپزخانه', x: 7.57, z: 0, width: 3, depth: 2.4, color: '#e8dfd6', wall: '#cdbcae', noWalls: [2, 3], openings: [{ edge: 0, start: .04, end: .22, type: 'door', showDoor: true }], fixtures: [{ x: 2.55, z: .36, width: .27, depth: 1.7, height: .44, color: '#e6dfd3', side: '#bca98d' }] },
-        { id: 'hall', name: 'راهرو', x: 1.5, z: 1.69, width: 3.79, depth: 2.82, shape: [[0, 0], [1, 0], [1, .766], [.322, .766], [.322, 1], [0, 1]], color: '#e7e9e6', wall: '#c5cbc6', noWalls: [1], openings: [{ edge: 0, start: .53, end: .73, type: 'door', showDoor: true }, { edge: 2, start: .25, end: .75, type: 'door' }, { edge: 3, start: .34, end: .78, type: 'door', showDoor: true }, { edge: 4, start: .27, end: .58, type: 'door', showDoor: true }, { edge: 5, start: .55, end: .96, type: 'door', showDoor: true }] },
-        { id: 'bath', name: 'حمام', x: 0, z: 0, width: 1.5, depth: 3, color: '#dce8e9', wall: '#b8cbcd', openings: [{ edge: 1, start: .6, end: .96, type: 'door' }, { edge: 3, start: .3, end: .68, type: 'window' }], fixtures: [{ x: .12, z: .14, width: .58, depth: .72, height: .06, color: '#d7e8e8', side: '#adc6c9' }, { x: .86, z: .16, width: .42, depth: .4, height: .35, color: '#f0eee7', side: '#d2cec3' }] },
-        { id: 'wc', name: 'WC', x: 3.5, z: 0, width: 1.4, depth: 1.69, color: '#dfe8e8', wall: '#bfcece', openings: [{ edge: 2, start: .2, end: .75, type: 'door' }], fixtures: [{ x: .15, z: .16, width: .48, depth: .65, height: .22, color: '#f3f2ed', side: '#d7d6cd' }, { x: .91, z: .17, width: .34, depth: .34, height: .33, color: '#f3f2ed', side: '#d7d6cd' }] },
-        { id: 'terrace', name: 'تراس', x: 5.29, z: 8.08, width: 5.28, depth: 1.4, color: '#e8e9df', wall: '#c8cbbb', noWalls: [0], wallHeights: { 1: .2, 2: .2, 3: .2 } }
+        { id: 'living', name: 'سالن', x: 5.29, z: 1.4, width: 5.28, depth: 5.68, color: '#dce9df', wall: '#b8ccbd', openings: [
+          { edge: 0, start: .18, end: .82, type: 'slider' },
+          { edge: 1, start: .30, end: .48, type: 'window' },
+          { edge: 1, start: .66, end: .84, type: 'window' },
+          { edge: 2, start: .18, end: .45, type: 'window' },
+          { edge: 3, start: .07, end: .20, type: 'door', showDoor: true }
+        ] },
+        { id: 'bed1', name: 'اتاق خواب ۱', x: 0, z: 0, width: 2.72, depth: 3.57, color: '#e9e1d4', wall: '#d0c3af', openings: [
+          { edge: 0, start: .34, end: .80, type: 'window' },
+          { edge: 2, start: .03, end: .36, type: 'door', showDoor: true }
+        ] },
+        { id: 'bed2', name: 'اتاق خواب ۲', x: 2.72, z: 0, width: 2.57, depth: 4.23, color: '#e5e7d8', wall: '#c8cbb8', openings: [
+          { edge: 0, start: .34, end: .80, type: 'window' },
+          { edge: 2, start: .27, end: .58, type: 'door', showDoor: true }
+        ] },
+        { id: 'kitchen', name: 'آشپزخانه', x: 7.57, z: 4.68, width: 3, depth: 2.4, color: '#e8dfd6', wall: '#cdbcae', showWalls: false, fixtures: [
+          { x: 2.55, z: .34, width: .27, depth: 1.7, height: .44, color: '#e6dfd3', side: '#bca98d' }
+        ] },
+        { id: 'hall', name: 'راهرو و ورودی', x: 0, z: 0, width: 5.29, depth: 7.08, shape: [
+          [0, .5042], [.5142, .5042], [.5142, .5975], [1, .5975], [1, 1], [.9263, 1],
+          [.9263, .7613], [.6616, .7613], [.6616, 1], [.2836, 1], [.2836, .5763], [0, .5763]
+        ], color: '#e7e9e6', wall: '#c5cbc6', noWalls: [0, 1, 2, 3, 5, 6, 7, 9, 10], openings: [
+          { edge: 8, start: .25, end: .75, type: 'door', showDoor: true }
+        ] },
+        { id: 'bath', name: 'حمام', x: 0, z: 4.08, width: 1.5, depth: 3, color: '#dce8e9', wall: '#b8cbcd', openings: [
+          { edge: 1, start: .04, end: .40, type: 'door', showDoor: true },
+          { edge: 3, start: .32, end: .68, type: 'window' }
+        ], fixtures: [
+          { x: .12, z: 2.14, width: .58, depth: .72, height: .06, color: '#d7e8e8', side: '#adc6c9' },
+          { x: .86, z: 2.44, width: .42, depth: .4, height: .35, color: '#f0eee7', side: '#d2cec3' }
+        ] },
+        { id: 'wc', name: 'WC', x: 3.5, z: 5.39, width: 1.4, depth: 1.69, color: '#dfe8e8', wall: '#bfcece', openings: [
+          { edge: 0, start: .20, end: .75, type: 'door', showDoor: true }
+        ], fixtures: [
+          { x: .15, z: .88, width: .48, depth: .65, height: .22, color: '#f3f2ed', side: '#d7d6cd' },
+          { x: .91, z: 1.18, width: .34, depth: .34, height: .33, color: '#f3f2ed', side: '#d7d6cd' }
+        ] },
+        { id: 'terrace', name: 'تراس', x: 5.29, z: 0, width: 5.28, depth: 1.4, color: '#e8e9df', wall: '#c8cbbb', noWalls: [2], wallHeights: { 0: .22, 1: .22, 3: .22 } }
       ];
       rooms.forEach(room => { room.notes = ''; });
       const categories = [
@@ -610,8 +643,11 @@
       const decimalFormat = new Intl.NumberFormat('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       let selectedId = 'living';
       let hoveredId = null;
-      let yaw = -0.55;
+      let viewMode = '3d';
+      let yaw = 0;
       let zoom = 1;
+      let panX = 0;
+      let panY = 0;
       let editingExpenseId = null;
       let expenseSequence = 0;
       let pointerStart = null;
@@ -665,7 +701,7 @@
         return {
           format: 'khanenama-estimate',
           version: 1,
-          layoutVersion: 3,
+          layoutVersion: 4,
           exportedAt: new Date().toISOString(),
           rooms: rooms.map(room => ({ id: room.id, name: room.name, width: room.width, depth: room.depth, notes: room.notes })),
           expenses: expenses.map(expense => ({ ...expense }))
@@ -679,7 +715,7 @@
         const roomIds = new Set(rooms.map(room => room.id));
         const categoryIds = new Set(categories.map(category => category.id));
         const roomUpdates = new Map();
-        const hasCurrentLayout = data.layoutVersion === 3;
+        const hasCurrentLayout = data.layoutVersion === 4;
         data.rooms.forEach(savedRoom => {
           if (!savedRoom || typeof savedRoom.id !== 'string') throw new Error('اطلاعات ابعاد در فایل معتبر نیست.');
           if (!roomIds.has(savedRoom.id)) return;
@@ -879,10 +915,179 @@
         return { x: canvasWidth / 2 + (u - centerU) * scale, y: canvasHeight * 0.52 + (v - centerV) * scale * Math.cos(pitch) - height * scale * Math.sin(pitch) };
       }
 
+      function drawPlanView() {
+        const pad = Math.max(26, Math.min(54, canvasWidth * .075));
+        const bounds = [];
+        rooms.forEach(room => roomOutline(room).forEach(point => bounds.push(point)));
+        const xs = bounds.map(point => point[0]), zs = bounds.map(point => point[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minZ = Math.min(...zs), maxZ = Math.max(...zs);
+        const centerX = (minX + maxX) / 2, centerZ = (minZ + maxZ) / 2;
+        const scale = Math.min((canvasWidth - pad * 2) / Math.max(1, maxX - minX), (canvasHeight - pad * 2) / Math.max(1, maxZ - minZ)) * zoom;
+        const toScreen = (x, z) => ({ x: canvasWidth / 2 + (x - centerX) * scale + panX, y: canvasHeight / 2 + (z - centerZ) * scale + panY });
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(108, 130, 112, .085)';
+        ctx.lineWidth = 1;
+        for (let gridX = Math.floor(minX); gridX <= Math.ceil(maxX); gridX++) {
+          const a = toScreen(gridX, minZ), b = toScreen(gridX, maxZ);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        for (let gridZ = Math.floor(minZ); gridZ <= Math.ceil(maxZ); gridZ++) {
+          const a = toScreen(minX, gridZ), b = toScreen(maxX, gridZ);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        ctx.restore();
+
+        polygons = [];
+        rooms.forEach(room => {
+          const screen = roomOutline(room).map(([x, z]) => toScreen(x, z));
+          polygons.push({ id: room.id, points: screen });
+          const active = room.id === selectedId, hover = room.id === hoveredId;
+          ctx.beginPath();
+          screen.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+          ctx.closePath();
+          ctx.fillStyle = active ? '#c3dac8' : hover ? '#e4efe6' : room.color;
+          ctx.fill();
+          if (room.showWalls === false) {
+            ctx.save();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = active ? '#5c8469' : 'rgba(159, 130, 94, .58)';
+            ctx.lineWidth = active ? 2 : 1.2;
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        rooms.forEach(room => (room.fixtures || []).forEach(fixture => {
+          const x = room.x + fixture.x, z = room.z + fixture.z;
+          const screen = [[x, z], [x + fixture.width, z], [x + fixture.width, z + fixture.depth], [x, z + fixture.depth]].map(([px, pz]) => toScreen(px, pz));
+          ctx.beginPath();
+          screen.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+          ctx.closePath();
+          ctx.fillStyle = fixture.color || '#e8e2d7';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(76, 91, 77, .38)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }));
+
+        const wallWidth = Math.max(2.8, Math.min(7, scale * .12));
+        ctx.save();
+        ctx.lineCap = 'butt';
+        rooms.forEach(room => {
+          if (room.showWalls === false) return;
+          const corners = roomOutline(room);
+          corners.forEach((point, index) => {
+            if (room.noWalls && room.noWalls.includes(index)) return;
+            const next = corners[(index + 1) % corners.length];
+            const edgeAt = ratio => toScreen(point[0] + (next[0] - point[0]) * ratio, point[1] + (next[1] - point[1]) * ratio);
+            const drawSegment = (start, end, color = '#4b5f52', width = wallWidth) => {
+              if (end <= start) return;
+              const a = edgeAt(start), b = edgeAt(end);
+              ctx.strokeStyle = color;
+              ctx.lineWidth = width;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            };
+            const openings = (room.openings || []).filter(opening => opening.edge === index).sort((a, b) => a.start - b.start);
+            let cursor = 0;
+            openings.forEach(opening => {
+              const start = Math.max(cursor, Math.max(0, Math.min(1, opening.start)));
+              const end = Math.max(start, Math.max(0, Math.min(1, opening.end)));
+              if (start > cursor) drawSegment(cursor, start);
+              if (opening.type === 'window' || opening.type === 'slider') {
+                drawSegment(start, end, '#92b8c2', Math.max(2.4, wallWidth * .58));
+                drawSegment(start, end, '#f7fbfc', Math.max(1, wallWidth * .22));
+              }
+              cursor = Math.max(cursor, end);
+            });
+            if (cursor < 1) drawSegment(cursor, 1);
+          });
+        });
+        ctx.restore();
+
+        drawPlanDoorSymbols(toScreen, scale);
+
+        rooms.forEach(room => {
+          const center = polygonCentroid(roomOutline(room));
+          const pos = toScreen(center.x, center.z);
+          const active = room.id === selectedId;
+          const fontSize = Math.max(9, Math.min(14, scale * .2));
+          ctx.save();
+          ctx.direction = 'rtl';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `600 ${fontSize}px Tahoma, Arial, sans-serif`;
+          ctx.fillStyle = '#344a3a';
+          ctx.shadowColor = 'rgba(255,255,255,.8)';
+          ctx.shadowBlur = 4;
+          const maxLabel = Math.max(38, room.width * scale * .86);
+          ctx.fillText(room.name, pos.x, pos.y - (fontSize > 10 ? 4 : 0), maxLabel);
+          if (scale * Math.min(room.width, room.depth) > 34) {
+            ctx.shadowBlur = 0;
+            ctx.font = `${Math.max(8, fontSize - 2)}px Tahoma, Arial, sans-serif`;
+            ctx.fillStyle = '#66786b';
+            ctx.fillText(`${formatArea(areaOf(room))} م²`, pos.x, pos.y + fontSize + (fontSize > 10 ? 1 : 2), maxLabel);
+          }
+          if (active) {
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y - fontSize - (fontSize > 10 ? 5 : 1), 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#3f6957';
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawPlanDoorSymbols(toScreen, scale) {
+        rooms.forEach(room => {
+          const corners = roomOutline(room);
+          const roomCenter = polygonCentroid(corners);
+          (room.openings || []).filter(opening => opening.type === 'door' && opening.showDoor).forEach(opening => {
+            const edgeStart = corners[opening.edge], edgeEnd = corners[(opening.edge + 1) % corners.length];
+            if (!edgeStart || !edgeEnd) return;
+            const pointAt = ratio => ({ x: edgeStart[0] + (edgeEnd[0] - edgeStart[0]) * ratio, z: edgeStart[1] + (edgeEnd[1] - edgeStart[1]) * ratio });
+            const hinge = pointAt(opening.start), closedEnd = pointAt(opening.end);
+            const dx = closedEnd.x - hinge.x, dz = closedEnd.z - hinge.z;
+            const length = Math.hypot(dx, dz);
+            if (length < .25) return;
+            const inwardAngle = Math.atan2(roomCenter.z - hinge.z, roomCenter.x - hinge.x);
+            const closedAngle = Math.atan2(dz, dx);
+            const delta = ((inwardAngle - closedAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            const swing = (delta >= 0 ? 1 : -1) * Math.PI / 2;
+            const screenHinge = toScreen(hinge.x, hinge.z);
+            const openEnd = { x: hinge.x + Math.cos(closedAngle + swing) * length, z: hinge.z + Math.sin(closedAngle + swing) * length };
+            const screenOpenEnd = toScreen(openEnd.x, openEnd.z);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(94, 76, 54, .78)';
+            ctx.lineWidth = Math.max(1, Math.min(1.8, scale * .026));
+            ctx.beginPath();
+            for (let step = 0; step <= 12; step++) {
+              const angle = closedAngle + swing * step / 12;
+              const point = toScreen(hinge.x + Math.cos(angle) * length, hinge.z + Math.sin(angle) * length);
+              if (step) ctx.lineTo(point.x, point.y); else ctx.moveTo(point.x, point.y);
+            }
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(screenHinge.x, screenHinge.y);
+            ctx.lineTo(screenOpenEnd.x, screenOpenEnd.y);
+            ctx.stroke();
+            ctx.restore();
+          });
+        });
+      }
+
       function drawScene() {
         if (!canvasWidth || !canvasHeight) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        if (viewMode === 'plan') {
+          drawPlanView();
+          return;
+        }
         const bounds = [];
         rooms.forEach(room => {
           roomOutline(room).forEach(([x, z]) => {
@@ -937,6 +1142,10 @@
                 drawWallSegment(start, end, 0, sill);
                 drawWallSegment(start, end, header, roomWallHeight);
                 drawWallSegment(start, end, sill, header, 'window');
+              } else if (opening.type === 'slider') {
+                const header = Math.max(.3, roomWallHeight - .12);
+                drawWallSegment(start, end, 0, header, 'window');
+                drawWallSegment(start, end, header, roomWallHeight);
               }
               cursor = Math.max(cursor, end);
             });
@@ -1065,7 +1274,8 @@
             const inwardAngle = Math.atan2(roomCenter.z - hinge.z, roomCenter.x - hinge.x);
             const closedAngle = Math.atan2(dz, dx);
             const delta = ((inwardAngle - closedAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-            const openEnd = { x: hinge.x + Math.cos(inwardAngle) * length, z: hinge.z + Math.sin(inwardAngle) * length };
+            const swing = (delta >= 0 ? 1 : -1) * Math.PI / 2;
+            const openEnd = { x: hinge.x + Math.cos(closedAngle + swing) * length, z: hinge.z + Math.sin(closedAngle + swing) * length };
             const screenHinge = project(hinge.x, hinge.z, .025, scale, centerU, centerV);
             const screenOpenEnd = project(openEnd.x, openEnd.z, .025, scale, centerU, centerV);
             ctx.save();
@@ -1073,7 +1283,7 @@
             ctx.lineWidth = Math.max(1, Math.min(2, scale * .018));
             ctx.beginPath();
             for (let step = 0; step <= 12; step++) {
-              const angle = closedAngle + delta * step / 12;
+              const angle = closedAngle + swing * step / 12;
               const point = project(hinge.x + Math.cos(angle) * length, hinge.z + Math.sin(angle) * length, .025, scale, centerU, centerV);
               if (step) ctx.lineTo(point.x, point.y); else ctx.moveTo(point.x, point.y);
             }
@@ -1144,7 +1354,7 @@
           canvas.classList.add('dragging');
           return;
         }
-        pointerStart = { x: event.clientX, y: event.clientY, yaw };
+        pointerStart = { x: event.clientX, y: event.clientY, yaw, panX, panY };
         dragged = false;
         canvas.classList.add('dragging');
       });
@@ -1164,7 +1374,12 @@
           const dy = event.clientY - pointerStart.y;
           if (Math.abs(dx) + Math.abs(dy) > 5) dragged = true;
           if (dragged) {
-            yaw = pointerStart.yaw + dx * .009;
+            if (viewMode === 'plan') {
+              panX = pointerStart.panX + dx;
+              panY = pointerStart.panY + dy;
+            } else {
+              yaw = pointerStart.yaw + dx * .009;
+            }
             drawScene();
           }
         } else {
@@ -1180,7 +1395,7 @@
           dragged = true;
           if (activePointers.size === 1) {
             const remaining = Array.from(activePointers.values())[0];
-            pointerStart = { x: remaining.x, y: remaining.y, yaw };
+            pointerStart = { x: remaining.x, y: remaining.y, yaw, panX, panY };
             canvas.classList.add('dragging');
           } else {
             pointerStart = null;
@@ -1202,7 +1417,7 @@
         dragged = true;
         if (activePointers.size === 1) {
           const remaining = Array.from(activePointers.values())[0];
-          pointerStart = { x: remaining.x, y: remaining.y, yaw };
+          pointerStart = { x: remaining.x, y: remaining.y, yaw, panX, panY };
         } else {
           pointerStart = null;
           canvas.classList.remove('dragging');
@@ -1219,7 +1434,25 @@
       document.getElementById('rotateRight').addEventListener('click', () => { yaw += .22; drawScene(); });
       document.getElementById('zoomIn').addEventListener('click', () => { zoom = clampZoom(zoom * 1.2); drawScene(); });
       document.getElementById('zoomOut').addEventListener('click', () => { zoom = clampZoom(zoom / 1.2); drawScene(); });
-      document.getElementById('resetView').addEventListener('click', () => { yaw = -.55; zoom = 1; drawScene(); });
+      document.getElementById('resetView').addEventListener('click', () => { yaw = 0; zoom = 1; panX = 0; panY = 0; drawScene(); });
+      const viewToggle = document.getElementById('viewToggle');
+      function updateViewToggle() {
+        const plan = viewMode === 'plan';
+        viewToggle.setAttribute('aria-pressed', plan ? 'true' : 'false');
+        viewToggle.title = plan ? 'نمای سه‌بعدی' : 'نمای نقشه';
+        viewToggle.setAttribute('aria-label', plan ? 'نمایش مدل سه‌بعدی' : 'نمایش نقشهٔ دوبعدی');
+        viewToggle.querySelector('span').textContent = plan ? 'نمای سه‌بعدی' : 'نمای نقشه';
+        document.getElementById('rotateLeft').disabled = plan;
+        document.getElementById('rotateRight').disabled = plan;
+      }
+      viewToggle.addEventListener('click', () => {
+        viewMode = viewMode === 'plan' ? '3d' : 'plan';
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        updateViewToggle();
+        drawScene();
+      });
       document.getElementById('expenseForm').addEventListener('submit', event => {
         event.preventDefault();
         const description = document.getElementById('expenseDescription').value.trim();
@@ -1321,6 +1554,7 @@
 
       if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(canvasWrap);
       else window.addEventListener('resize', resizeCanvas);
+      updateViewToggle();
       loadEstimate();
       updateInterface();
       resizeCanvas();
