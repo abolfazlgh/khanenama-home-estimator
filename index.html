@@ -394,6 +394,41 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
+    @media (max-width: 700px) {
+      .shell { padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 24px max(10px, env(safe-area-inset-left)); }
+      .topbar { flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+      .top-actions { gap: 6px; }
+      .save-status { min-height: 40px; padding: 8px 10px; font-size: 10px; }
+      .top-action { width: 44px; min-height: 44px; border-radius: 14px; }
+      .canvas-wrap { height: min(94vw, 410px); min-height: 290px; }
+      .viewer-head { gap: 6px; flex-wrap: nowrap; }
+      .viewer-title { flex: 1; min-width: 0; }
+      .controls { flex: 0 0 auto; gap: 5px; }
+      #rotateLeft, #rotateRight { display: none; }
+      .control-btn, .control-btn.reset { width: 44px; height: 44px; border-radius: 14px; }
+      .control-btn.reset { padding: 0; justify-content: center; }
+      .control-btn.reset span { display: none; }
+      .viewer-foot { flex-wrap: wrap; justify-content: flex-start; gap: 5px 12px; font-size: 10px; line-height: 1.7; }
+      .viewer-foot span { flex-wrap: wrap; }
+      .room-row { min-height: 50px; }
+      .icon-action { width: 40px; height: 40px; }
+      .room-name-field input, .dimension-field input, .expense-field input, .expense-field select, .room-notes-field textarea {
+        min-height: 46px;
+        font-size: 16px;
+      }
+      .room-notes-field textarea { min-height: 100px; }
+      .save-expense, .cancel-edit { min-height: 46px; }
+      .scene-note { max-width: 62%; }
+    }
+    @media (max-width: 380px) {
+      .topbar { align-items: center; }
+      .top-actions { gap: 4px; }
+      .control-btn, .control-btn.reset { width: 42px; height: 42px; }
+      .controls { gap: 4px; }
+      .viewer-title { gap: 6px; }
+      .viewer-title strong { font-size: 11px; }
+      .scene-note { max-width: 58%; }
+    }
   </style>
 </head>
 <body>
@@ -445,7 +480,7 @@
             <div class="scene-legend"><span class="legend-item"><i class="legend-dot"></i>فضا</span><span class="legend-item"><i class="legend-dot active"></i>انتخاب‌شده</span></div>
           </div>
         </div>
-        <div class="viewer-foot"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>چرخش با کشیدن · بزرگ‌نمایی با چرخ ماوس</span><span>مدل تخمینی بر اساس نقشهٔ ارسالی</span></div>
+        <div class="viewer-foot"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>چرخش با کشیدن · زوم با چرخ ماوس، دکمه‌ها یا باز و بسته‌کردن دو انگشت</span><span>مدل تخمینی بر اساس نقشهٔ ارسالی</span></div>
       </section>
 
       <aside class="side-column" aria-label="هزینه‌های خانه">
@@ -528,12 +563,16 @@
       let editingExpenseId = null;
       let expenseSequence = 0;
       let pointerStart = null;
+      const activePointers = new Map();
+      let pinchStartDistance = 0;
+      let pinchStartZoom = 1;
       let dragged = false;
       let dpr = 1;
       let canvasWidth = 0;
       let canvasHeight = 0;
       let polygons = [];
       const wallHeight = 0.68;
+      const clampZoom = value => Math.max(.5, Math.min(2.6, value));
 
       const selectedRoom = () => rooms.find(room => room.id === selectedId) || rooms[0];
       const formatMoney = value => numberFormat.format(Math.round(value || 0));
@@ -908,12 +947,31 @@
       }
 
       canvas.addEventListener('pointerdown', event => {
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        canvas.setPointerCapture(event.pointerId);
+        if (activePointers.size >= 2) {
+          const [first, second] = Array.from(activePointers.values()).slice(0, 2);
+          pinchStartDistance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
+          pinchStartZoom = zoom;
+          pointerStart = null;
+          dragged = true;
+          canvas.classList.add('dragging');
+          return;
+        }
         pointerStart = { x: event.clientX, y: event.clientY, yaw };
         dragged = false;
-        canvas.setPointerCapture(event.pointerId);
         canvas.classList.add('dragging');
       });
       canvas.addEventListener('pointermove', event => {
+        if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (activePointers.size >= 2 && pinchStartDistance) {
+          const [first, second] = Array.from(activePointers.values()).slice(0, 2);
+          const distance = Math.hypot(second.x - first.x, second.y - first.y);
+          zoom = clampZoom(pinchStartZoom * distance / pinchStartDistance);
+          dragged = true;
+          drawScene();
+          return;
+        }
         const rect = canvas.getBoundingClientRect();
         if (pointerStart) {
           const dx = event.clientX - pointerStart.x;
@@ -929,6 +987,21 @@
         }
       });
       canvas.addEventListener('pointerup', event => {
+        const wasPinching = pinchStartDistance > 0 || activePointers.size > 1;
+        activePointers.delete(event.pointerId);
+        if (wasPinching) {
+          pinchStartDistance = 0;
+          dragged = true;
+          if (activePointers.size === 1) {
+            const remaining = Array.from(activePointers.values())[0];
+            pointerStart = { x: remaining.x, y: remaining.y, yaw };
+            canvas.classList.add('dragging');
+          } else {
+            pointerStart = null;
+            canvas.classList.remove('dragging');
+          }
+          return;
+        }
         canvas.classList.remove('dragging');
         if (pointerStart && !dragged) {
           const rect = canvas.getBoundingClientRect();
@@ -937,18 +1010,29 @@
         }
         pointerStart = null;
       });
-      canvas.addEventListener('pointercancel', () => { pointerStart = null; canvas.classList.remove('dragging'); });
+      canvas.addEventListener('pointercancel', event => {
+        activePointers.delete(event.pointerId);
+        pinchStartDistance = 0;
+        dragged = true;
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          pointerStart = { x: remaining.x, y: remaining.y, yaw };
+        } else {
+          pointerStart = null;
+          canvas.classList.remove('dragging');
+        }
+      });
       canvas.addEventListener('pointerleave', () => { if (!pointerStart && hoveredId) { hoveredId = null; drawScene(); } });
       canvas.addEventListener('wheel', event => {
         event.preventDefault();
-        zoom = Math.max(.62, Math.min(1.8, zoom * (event.deltaY < 0 ? 1.08 : .92)));
+        zoom = clampZoom(zoom * (event.deltaY < 0 ? 1.12 : .89));
         drawScene();
       }, { passive: false });
 
       document.getElementById('rotateLeft').addEventListener('click', () => { yaw -= .22; drawScene(); });
       document.getElementById('rotateRight').addEventListener('click', () => { yaw += .22; drawScene(); });
-      document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom * 1.12); drawScene(); });
-      document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(.62, zoom / 1.12); drawScene(); });
+      document.getElementById('zoomIn').addEventListener('click', () => { zoom = clampZoom(zoom * 1.2); drawScene(); });
+      document.getElementById('zoomOut').addEventListener('click', () => { zoom = clampZoom(zoom / 1.2); drawScene(); });
       document.getElementById('resetView').addEventListener('click', () => { yaw = -.55; zoom = 1; drawScene(); });
       document.getElementById('expenseForm').addEventListener('submit', event => {
         event.preventDefault();
